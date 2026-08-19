@@ -34,7 +34,7 @@ The dashboard runs at the URL Vite prints (normally `http://localhost:5173`).
 
 ## MongoDB Atlas
 
-Copy `backend/.env.example` to `backend/.env` and supply an Atlas connection string. Do not commit this file.
+Create `backend/.env` locally and supply an Atlas connection string. Do not commit this file.
 
 ```text
 MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>?retryWrites=true&w=majority
