@@ -1,9 +1,67 @@
-export function PerformanceChart() {
-  return <svg className="line-chart" viewBox="0 0 660 190" preserveAspectRatio="none" role="img" aria-label="Portfolio performance chart">
-    <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#2475e8" stopOpacity=".22"/><stop offset="1" stopColor="#2475e8" stopOpacity="0"/></linearGradient></defs>
-    <path className="gridline" d="M0 28H660M0 78H660M0 128H660M0 178H660"/>
-    <path d="M0,145 C42,130 57,143 91,114 S143,118 174,99 S220,106 255,76 S315,89 343,62 S398,81 433,46 S478,55 511,30 S570,44 602,18 S637,26 660,8 L660,190 L0,190Z" fill="url(#area)"/>
-    <path className="portfolio-line" d="M0,145 C42,130 57,143 91,114 S143,118 174,99 S220,106 255,76 S315,89 343,62 S398,81 433,46 S478,55 511,30 S570,44 602,18 S637,26 660,8"/>
-    <path className="index-line" d="M0,151 C48,142 70,153 102,132 S146,140 185,119 S231,124 268,107 S321,111 358,87 S407,93 445,74 S498,85 532,58 S600,64 660,39"/>
-  </svg>;
+"use client";
+
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+type Benchmark = {
+  id: string;
+  name: string;
+  color: string;
+};
+
+type PerformanceChartProps = {
+  data?: Record<string, string | number>[];
+  benchmarks?: Benchmark[];
+};
+
+const benchmarkColors: Record<string, string> = {
+  blue: "#2563eb",
+  purple: "#8b5cf6",
+  green: "#10b981",
+  orange: "#f59e0b",
+  red: "#ef4444",
+  gray: "#64748b",
+};
+
+const overviewData = [
+  { date: "Aug 25", portfolio: 0, nasdaq: 0 },
+  { date: "Nov 25", portfolio: 3.2, nasdaq: 2.5 },
+  { date: "Feb 26", portfolio: 6.8, nasdaq: 5.1 },
+  { date: "May 26", portfolio: 10.5, nasdaq: 8.6 },
+  { date: "Aug 26", portfolio: 14.2, nasdaq: 11.8 },
+];
+
+export function PerformanceChart({ data = overviewData, benchmarks = [{ id: "nasdaq", name: "NASDAQ", color: "gray" }] }: PerformanceChartProps) {
+  return (
+    <div className="line-chart" style={{ width: "100%", height: 380 }}>
+      <ResponsiveContainer>
+        <LineChart data={data} margin={{ top: 20, right: 20, left: 0, bottom: 10 }}>
+          <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+          <XAxis dataKey="date" tick={{ fontSize: 12 }} minTickGap={24} />
+          <YAxis tickFormatter={(value: number) => `${value.toFixed(0)}%`} tick={{ fontSize: 12 }} />
+          <Tooltip formatter={(value) => `${Number(value).toFixed(2)}%`} />
+          <Line type="monotone" dataKey="portfolio" name="Portfolio" stroke="#2563eb" strokeWidth={3} dot={false} activeDot={{ r: 5 }} />
+          {benchmarks.map((benchmark) => (
+            <Line
+              key={benchmark.id}
+              type="monotone"
+              dataKey={benchmark.id}
+              name={benchmark.name}
+              stroke={benchmarkColors[benchmark.color] ?? "#64748b"}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4 }}
+            />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
 }

@@ -1,6 +1,8 @@
-import { useMemo, useState, type ComponentType } from "react";
+"use client";
+
+import { useMemo, useState } from "react";
 import { MetricCard } from "@/components/ui/MetricCard";
-import { PerformanceChart as PerformanceChartComponent } from "@/components/ui/PerformanceChart";
+import { PerformanceChart } from "@/components/ui/PerformanceChart";
 
 type Benchmark = {
   id: string;
@@ -8,14 +10,6 @@ type Benchmark = {
   return: number;
   color: string;
 };
-
-type PerformanceChartProps = {
-  data: Record<string, string | number>[];
-  benchmarks: Benchmark[];
-};
-
-const PerformanceChart =
-  PerformanceChartComponent as unknown as ComponentType<PerformanceChartProps>;
 
 type Props = {
   period: string;
@@ -95,6 +89,17 @@ function getStartDate(period: string) {
   return start;
 }
 
+function getPointCount(period: string, startDate?: string, endDate?: string) {
+  if (period === "Custom" && startDate && endDate) {
+    const start = new Date(`${startDate}T00:00:00`);
+    const end = new Date(`${endDate}T00:00:00`);
+    const days = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000));
+    return Math.min(60, Math.max(8, Math.ceil(days / 7) + 1));
+  }
+
+  return { "1D": 2, "1W": 8, "1M": 13, "3M": 19, "6M": 25, "1Y": 31 }[period] ?? 25;
+}
+
 function formatDate(date: Date) {
   return date.toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -106,23 +111,13 @@ function formatDate(date: Date) {
 function generatePerformanceData(
   period: string,
   portfolioReturn: number,
-  benchmarks: Benchmark[]
+  benchmarks: Benchmark[],
+  customStart?: string,
+  customEnd?: string,
 ) {
-  const start = getStartDate(period);
-  const end = new Date();
-
-  const days =
-    period === "1D"
-      ? 2
-      : period === "1W"
-        ? 8
-        : period === "1M"
-          ? 31
-          : period === "3M"
-            ? 13
-            : period === "6M"
-              ? 19
-              : 25;
+  const start = period === "Custom" && customStart ? new Date(`${customStart}T00:00:00`) : getStartDate(period);
+  const end = period === "Custom" && customEnd ? new Date(`${customEnd}T00:00:00`) : new Date();
+  const days = getPointCount(period, customStart, customEnd);
 
   return Array.from({ length: days }, (_, index) => {
     const progress =
@@ -188,12 +183,16 @@ export function Performance({
       generatePerformanceData(
         period,
         benchmark.portfolioReturn,
-        activeBenchmarks
+        activeBenchmarks,
+        customStart,
+        customEnd,
       ),
     [
       period,
       benchmark.portfolioReturn,
       activeBenchmarks,
+      customStart,
+      customEnd,
     ]
   );
 
