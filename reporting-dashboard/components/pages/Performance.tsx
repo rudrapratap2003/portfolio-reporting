@@ -1,4 +1,110 @@
-import { MetricCard } from "@/components/ui/MetricCard";
-import { PerformanceChart } from "@/components/ui/PerformanceChart";
-type Props = { period: string; onPeriodChange: (period: string) => void };
-export function Performance({ period, onPeriodChange }: Props) { return <><div className="hero-row"><div><h2>Benchmark performance</h2><p>Compare performance against market indices over your selected time horizon.</p></div></div><div className="periods">{["1D", "1W", "1M", "3M", "6M", "1Y", "Custom"].map((item) => <button key={item} className={period === item ? "selected" : ""} onClick={() => onPeriodChange(item)}>{item}</button>)}</div><section className="panel large-performance"><div className="panel-head"><div><p className="eyebrow">RELATIVE PERFORMANCE</p><h3>Portfolio vs. benchmarks <span>• {period}</span></h3></div><div className="chart-key"><span><i className="dot blue"/>Global Growth <b>+14.2%</b></span><span><i className="dot gray"/>NASDAQ <b>+11.8%</b></span><span><i className="dot gold"/>FTSE 100 <b>+7.4%</b></span></div></div><PerformanceChart/><div className="chart-axis"><span>Aug 25</span><span>Nov 25</span><span>Feb 26</span><span>May 26</span><span>Aug 26</span></div></section><div className="comparison"><MetricCard label="Global Growth portfolio" value="+14.2%" change="Outperformed NASDAQ by 2.4%" positive/><MetricCard label="NASDAQ Composite" value="+11.8%" sub="Benchmark return"/><MetricCard label="FTSE 100" value="+7.4%" sub="Benchmark return"/></div></>; }
+"use client";
+
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+
+type Benchmark = {
+  id: string;
+  name: string;
+  return: number;
+  color: string;
+};
+
+type Props = {
+  data: Record<string, string | number>[];
+  benchmarks: Benchmark[];
+};
+
+const benchmarkColors: Record<string, string> = {
+  blue: "#3b82f6",
+  purple: "#8b5cf6",
+  green: "#10b981",
+  orange: "#f59e0b",
+  red: "#ef4444",
+  gray: "#64748b",
+};
+
+export function Performance({
+  data,
+  benchmarks,
+}: Props) {
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: 380,
+      }}
+    >
+      <ResponsiveContainer>
+        <LineChart
+          data={data}
+          margin={{
+            top: 20,
+            right: 20,
+            left: 0,
+            bottom: 10,
+          }}
+        >
+          <CartesianGrid
+            strokeDasharray="3 3"
+            opacity={0.15}
+          />
+
+          <XAxis
+            dataKey="date"
+            tick={{ fontSize: 12 }}
+          />
+
+          <YAxis
+            tickFormatter={(value) =>
+              `${value.toFixed(0)}%`
+            }
+            tick={{ fontSize: 12 }}
+          />
+
+          <Tooltip
+            formatter={(value) =>
+              `${Number(value).toFixed(2)}%`
+            }
+          />
+
+          {/* Portfolio */}
+          <Line
+            type="monotone"
+            dataKey="portfolio"
+            name="Portfolio"
+            stroke="#2563eb"
+            strokeWidth={3}
+            dot={false}
+            activeDot={{ r: 5 }}
+          />
+
+          {/* Selected benchmarks */}
+          {benchmarks.map((benchmark) => (
+            <Line
+              key={benchmark.id}
+              type="monotone"
+              dataKey={benchmark.id}
+              name={benchmark.name}
+              stroke={
+                benchmarkColors[
+                  benchmark.color
+                ] ?? "#64748b"
+              }
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4 }}
+            />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
